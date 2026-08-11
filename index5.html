@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Deterministic vs Randomized QuickSort</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f8;
+            color: #222;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        header h1 {
+            font-size: 34px;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            color: #666;
+            font-size: 18px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            margin-bottom: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+        }
+
+        h2 {
+            margin-bottom: 15px;
+        }
+
+        .description {
+            color: #666;
+            margin-bottom: 20px;
+        }
+
+        .input-box {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        input {
+            flex: 1;
+            padding: 13px;
+            border: 1px solid #ccc;
+            border-radius: 7px;
+            font-size: 16px;
+        }
+
+        button {
+            padding: 13px 25px;
+            border: none;
+            border-radius: 7px;
+            background: #222;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #444;
+        }
+
+        .status {
+            color: #555;
+            margin-top: 10px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        th,
+        td {
+            border: 1px solid #ccc;
+            padding: 13px;
+            text-align: center;
+        }
+
+        th {
+            background: #222;
+            color: white;
+        }
+
+        td {
+            background: #fafafa;
+        }
+
+        .highlight {
+            font-weight: bold;
+        }
+
+        .algorithm-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .algorithm {
+            background: #f7f7f7;
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 5px solid #222;
+        }
+
+        .algorithm h3 {
+            margin-bottom: 10px;
+        }
+
+        .algorithm p {
+            color: #555;
+            line-height: 1.6;
+        }
+
+        .complexity {
+            margin-top: 15px;
+        }
+
+        .complexity div {
+            padding: 10px;
+            margin: 5px 0;
+            background: white;
+            border-radius: 5px;
+        }
+
+        footer {
+            text-align: center;
+            color: #666;
+            padding: 20px;
+        }
+
+        @media (max-width: 700px) {
+            body {
+                padding: 15px;
+            }
+
+            header h1 {
+                font-size: 27px;
+            }
+
+            .input-box {
+                flex-direction: column;
+            }
+
+            .algorithm-grid {
+                grid-template-columns: 1fr;
+            }
+
+            table {
+                font-size: 13px;
+            }
+
+            th,
+            td {
+                padding: 8px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <header>
+        <h1>Deterministic vs Randomized QuickSort</h1>
+        <p>Performance Comparison using Comparisons and Execution Time</p>
+    </header>
+
+
+    <div class="card">
+
+        <h2>Test Configuration</h2>
+
+        <p class="description">
+            Enter the number of elements to generate for each test case.
+        </p>
+
+        <div class="input-box">
+
+            <input
+                type="number"
+                id="sizeInput"
+                value="5000"
+                min="10"
+                max="10000"
+            >
+
+            <button onclick="runTests()">
+                Run Comparison
+            </button>
+
+        </div>
+
+        <p id="status" class="status"></p>
+
+    </div>
+
+
+    <div class="card">
+
+        <h2>Performance Results</h2>
+
+        <div style="overflow-x:auto;">
+
+            <table>
+
+                <thead>
+
+                    <tr>
+                        <th>Input Type</th>
+                        <th>DQS Comparisons</th>
+                        <th>DQS Time (ms)</th>
+                        <th>RQS Comparisons</th>
+                        <th>RQS Time (ms)</th>
+                    </tr>
+
+                </thead>
+
+                <tbody id="results"></tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+
+    <div class="card">
+
+        <h2>Algorithm Comparison</h2>
+
+        <div class="algorithm-grid">
+
+            <div class="algorithm">
+
+                <h3>Deterministic QuickSort</h3>
+
+                <p>
+                    Uses the last element of the array as the pivot.
+                    The same input produces the same pivot choices and
+                    partitioning behavior.
+                </p>
+
+                <div class="complexity">
+
+                    <div>
+                        Best Case: <strong>O(n log n)</strong>
+                    </div>
+
+                    <div>
+                        Average Case: <strong>O(n log n)</strong>
+                    </div>
+
+                    <div>
+                        Worst Case: <strong>O(n²)</strong>
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <div class="algorithm">
+
+                <h3>Randomized QuickSort</h3>
+
+                <p>
+                    Selects a random element as the pivot before each
+                    partition operation. This reduces the possibility of
+                    consistently encountering poor pivot choices.
+                </p>
+
+                <div class="complexity">
+
+                    <div>
+                        Expected Case: <strong>O(n log n)</strong>
+                    </div>
+
+                    <div>
+                        Worst Case: <strong>O(n²)</strong>
+                    </div>
+
+                    <div>
+                        Expected Performance: <strong>O(n log n)</strong>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <div class="card">
+
+        <h2>Test Cases</h2>
+
+        <table>
+
+            <thead>
+
+                <tr>
+                    <th>Input Type</th>
+                    <th>Description</th>
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                <tr>
+                    <td>Random</td>
+                    <td>Randomly generated values</td>
+                </tr>
+
+                <tr>
+                    <td>Sorted</td>
+                    <td>Values arranged in ascending order</td>
+                </tr>
+
+                <tr>
+                    <td>Reverse</td>
+                    <td>Values arranged in descending order</td>
+                </tr>
+
+                <tr>
+                    <td>Nearly Sorted</td>
+                    <td>Sorted values with a small number of swaps</td>
+                </tr>
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+
+    <footer>
+
+        <p>
+            QuickSort Performance Analysis
+        </p>
+
+        <p>
+            Deterministic QuickSort vs Randomized QuickSort
+        </p>
+
+    </footer>
+
+</div>
+
+
+<script>
+
+/*
+    Global comparison counter
+*/
+
+let comparisons = 0;
+
+
+/*
+    Partition function
+*/
+
+function partition(arr, low, high) {
+
+    const pivot = arr[high];
+
+    let i = low - 1;
+
+
+    for (let j = low; j < high; j++) {
+
+        comparisons++;
+
+
+        if (arr[j] <= pivot) {
+
+            i++;
+
+            [arr[i], arr[j]] =
+                [arr[j], arr[i]];
+        }
+    }
+
+
+    [arr[i + 1], arr[high]] =
+        [arr[high], arr[i + 1]];
+
+
+    return i + 1;
+}
+
+
+/*
+    Deterministic QuickSort
+    Last element is used as pivot.
+*/
+
+function deterministicQuickSort(arr, low, high) {
+
+    if (low < high) {
+
+        const pivotIndex =
+            partition(arr, low, high);
+
+
+        deterministicQuickSort(
+            arr,
+            low,
+            pivotIndex - 1
+        );
+
+
+        deterministicQuickSort(
+            arr,
+            pivotIndex + 1,
+            high
+        );
+    }
+}
+
+
+/*
+    Randomized QuickSort
+*/
+
+function randomizedQuickSort(arr, low, high) {
+
+    if (low < high) {
+
+        const randomIndex =
+            Math.floor(
+                Math.random() *
+                (high - low + 1)
+            ) + low;
+
+
+        [
+            arr[randomIndex],
+            arr[high]
+        ] = [
+            arr[high],
+            arr[randomIndex]
+        ];
+
+
+        const pivotIndex =
+            partition(arr, low, high);
+
+
+        randomizedQuickSort(
+            arr,
+            low,
+            pivotIndex - 1
+        );
+
+
+        randomizedQuickSort(
+            arr,
+            pivotIndex + 1,
+            high
+        );
+    }
+}
+
+
+/*
+    Run one sorting test
+*/
+
+function runTest(sortFunction, arr) {
+
+    const copy = [...arr];
+
+    comparisons = 0;
+
+
+    const start =
+        performance.now();
+
+
+    sortFunction(
+        copy,
+        0,
+        copy.length - 1
+    );
+
+
+    const elapsed =
+        performance.now() - start;
+
+
+    return {
+        comparisons: comparisons,
+        time: elapsed,
+        sorted: isSorted(copy)
+    };
+}
+
+
+/*
+    Check if array is sorted
+*/
+
+function isSorted(arr) {
+
+    for (let i = 1; i < arr.length; i++) {
+
+        if (arr[i - 1] > arr[i]) {
+            return false;
+        }
+    }
+
+    return true;
+}
+
+
+/*
+    Generate random array
+*/
+
+function generateRandomArray(n) {
+
+    const arr = [];
+
+    for (let i = 0; i < n; i++) {
+
+        arr.push(
+            Math.floor(
+                Math.random() * 100000
+            ) + 1
+        );
+    }
+
+    return arr;
+}
+
+
+/*
+    Generate sorted array
+*/
+
+function generateSortedArray(n) {
+
+    return Array.from(
+        { length: n },
+        (_, i) => i
+    );
+}
+
+
+/*
+    Generate reverse sorted array
+*/
+
+function generateReverseArray(n) {
+
+    return Array.from(
+        { length: n },
+        (_, i) => n - i
+    );
+}
+
+
+/*
+    Generate nearly sorted array
+*/
+
+function generateNearlySortedArray(n) {
+
+    const arr =
+        generateSortedArray(n);
+
+
+    const swaps =
+        Math.max(1, Math.floor(n / 20));
+
+
+    for (let i = 0; i < swaps; i++) {
+
+        const a =
+            Math.floor(Math.random() * n);
+
+        const b =
+            Math.floor(Math.random() * n);
+
+
+        [
+            arr[a],
+            arr[b]
+        ] = [
+            arr[b],
+            arr[a]
+        ];
+    }
+
+
+    return arr;
+}
+
+
+/*
+    Format numbers
+*/
+
+function formatNumber(number) {
+
+    return number.toLocaleString();
+}
+
+
+/*
+    Run all test cases
+*/
+
+function runTests() {
+
+    const n =
+        Number(
+            document.getElementById("sizeInput").value
+        );
+
+
+    const status =
+        document.getElementById("status");
+
+
+    const results =
+        document.getElementById("results");
+
+
+    results.innerHTML = "";
+
+
+    if (
+        !Number.isInteger(n) ||
+        n < 10 ||
+        n > 10000
+    ) {
+
+        status.textContent =
+            "Please enter a value between 10 and 10000.";
+
+        return;
+    }
+
+
+    status.textContent =
+        "Running tests...";
+
+
+    /*
+        Create test cases
+    */
+
+    const testCases = {
+
+        "Random":
+            generateRandomArray(n),
+
+        "Sorted":
+            generateSortedArray(n),
+
+        "Reverse":
+            generateReverseArray(n),
+
+        "Nearly Sorted":
+            generateNearlySortedArray(n)
+
+    };
+
+
+    /*
+        Run each test
+    */
+
+    for (const [name, array] of Object.entries(testCases)) {
+
+        const deterministic =
+            runTest(
+                deterministicQuickSort,
+                array
+            );
+
+
+        const randomized =
+            runTest(
+                randomizedQuickSort,
+                array
+            );
+
+
+        const row =
+            document.createElement("tr");
+
+
+        row.innerHTML = `
+
+            <td class="highlight">
+                ${name}
+            </td>
+
+            <td>
+                ${formatNumber(
+                    deterministic.comparisons
+                )}
+            </td>
+
+            <td>
+                ${deterministic.time.toFixed(2)}
+            </td>
+
+            <td>
+                ${formatNumber(
+                    randomized.comparisons
+                )}
+            </td>
+
+            <td>
+                ${randomized.time.toFixed(2)}
+            </td>
+
+        `;
+
+
+        results.appendChild(row);
+    }
+
+
+    status.textContent =
+        `Comparison completed for ${formatNumber(n)} elements.`;
+}
+
+
+/*
+    Run default test
+*/
+
+runTests();
+
+</script>
+
+</body>
+</html>
